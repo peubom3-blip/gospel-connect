@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Atmospheric concert with light rays",
+      "imageUrl": "https://images.unsplash.com/photo-1501612722-29828594458d?auto=format&fit=crop&q=80&w=1200",
+      "imageHint": "concert worship"
+    },
+    {
+      "id": "guitarist-1",
+      "description": "Gospel guitarist performing",
+      "imageUrl": "https://picsum.photos/seed/101/400/500",
+      "imageHint": "guitarist musician"
+    },
+    {
+      "id": "singer-1",
+      "description": "Soulful gospel singer",
+      "imageUrl": "https://picsum.photos/seed/102/400/500",
+      "imageHint": "singer gospel"
+    },
+    {
+      "id": "drummer-1",
+      "description": "Musician playing drums",
+      "imageUrl": "https://picsum.photos/seed/103/400/500",
+      "imageHint": "drummer musician"
+    },
+    {
+      "id": "keyboardist-1",
+      "description": "Piano player in a church session",
+      "imageUrl": "https://picsum.photos/seed/104/400/500",
+      "imageHint": "keyboardist pianist"
+    },
+    {
+      "id": "bass-1",
+      "description": "Bass player performing",
+      "imageUrl": "https://picsum.photos/seed/105/400/500",
+      "imageHint": "bassist musician"
+    }
+  ]
 }
