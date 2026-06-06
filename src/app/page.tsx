@@ -1,8 +1,7 @@
 
 import { Navbar } from "@/components/navbar";
-import { Button } from "@/components/ui/button";
-import { Music, Search, Users, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { HeroCTA } from "@/components/hero-cta";
+import { Search, Sparkles } from "lucide-react";
 import Image from "next/image";
 
 export default function Home() {
@@ -39,20 +38,7 @@ export default function Home() {
             Conectamos guitarristas, vocalistas e ministros do louvor a igrejas e organizadores de eventos em todo o Brasil.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/search" className="w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg gap-2">
-                <Search className="w-5 h-5" />
-                Encontrar Músicos
-              </Button>
-            </Link>
-            <Link href="/register" className="w-full sm:w-auto">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto h-14 px-8 text-lg border-primary/20 hover:bg-primary/5 text-primary gap-2">
-                <Music className="w-5 h-5" />
-                Cadastrar Perfil
-              </Button>
-            </Link>
-          </div>
+          <HeroCTA />
         </div>
       </section>
 

@@ -5,16 +5,33 @@ import Link from "next/link";
 import { Music, Search, User, Home } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useState, useEffect } from "react";
+import { auth } from "@/lib/firebase";
+import { onAuthStateChanged } from "firebase/auth";
+
+const PUBLIC_ITEMS = [
+  { name: "Início", href: "/", icon: Home },
+  { name: "Buscar", href: "/search", icon: Search },
+];
+
+const PRIVATE_ITEMS = [
+  { name: "Início", href: "/", icon: Home },
+  { name: "Buscar", href: "/search", icon: Search },
+  { name: "Painel", href: "/dashboard", icon: User },
+];
 
 export function Navbar() {
   const pathname = usePathname();
+  const [loggedIn, setLoggedIn] = useState(false);
 
-  const navItems = [
-    { name: "Início", href: "/", icon: Home },
-    { name: "Buscar", href: "/search", icon: Search },
-    { name: "Cadastrar", href: "/register", icon: Music },
-    { name: "Painel", href: "/dashboard", icon: User },
-  ];
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setLoggedIn(!!user);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const navItems = loggedIn ? PRIVATE_ITEMS : PUBLIC_ITEMS;
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 md:top-0 md:bottom-auto glass-morphism border-t md:border-t-0 md:border-b py-2 md:py-4 px-6">
