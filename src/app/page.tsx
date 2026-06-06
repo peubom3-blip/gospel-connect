@@ -9,12 +9,12 @@ export default function Home() {
   return (
     <div className="pb-24 md:pt-20">
       <Navbar />
-      
+
       {/* Hero Section */}
       <section className="relative h-[80vh] flex items-center justify-center overflow-hidden px-6">
         <div className="absolute inset-0 z-0">
           <Image
-            src="https://images.unsplash.com/photo-1501612722-29828594458d?auto=format&fit=crop&q=80&w=1200"
+            src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&q=80&w=1200"
             alt="Worship Concert"
             fill
             className="object-cover opacity-30 scale-110"
@@ -29,12 +29,12 @@ export default function Home() {
             <Sparkles className="w-4 h-4" />
             <span>A plataforma nº 1 para Músicos Gospel</span>
           </div>
-          
+
           <h1 className="font-headline text-5xl md:text-8xl font-bold leading-tight md:leading-none">
             A música certa para <br />
             <span className="gradient-text">o momento sagrado.</span>
           </h1>
-          
+
           <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto">
             Conectamos guitarristas, vocalistas e ministros do louvor a igrejas e organizadores de eventos em todo o Brasil.
           </p>

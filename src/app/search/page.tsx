@@ -1,10 +1,9 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Navbar } from "@/components/navbar";
 import { MusicianCard } from "@/components/musician-card";
-import { MOCK_MUSICIANS, INSTRUMENTS, STATES } from "@/lib/mock-data";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search as SearchIcon, FilterX } from "lucide-react";
@@ -14,11 +13,25 @@ export default function SearchPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [instrument, setInstrument] = useState("all");
   const [state, setState] = useState("all");
+  const [musicians, setMusicians] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchMusicians = async () => {
+      const { getFirestore, collection, getDocs } = await import("firebase/firestore");
+      const { getApps } = await import("firebase/app");
+      const app = getApps()[0];
+      const db = getFirestore(app);
+      const snapshot = await getDocs(collection(db, "musicians"));
+      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setMusicians(data);
+    };
+    fetchMusicians();
+  }, []);
 
   const filteredMusicians = useMemo(() => {
-    return MOCK_MUSICIANS.filter((m) => {
-      const matchesSearch = m.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                            m.city.toLowerCase().includes(searchTerm.toLowerCase());
+    return musicians.filter((m) => {
+      const matchesSearch = m.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        m.city.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesInstrument = instrument === "all" || m.instrument === instrument;
       const matchesState = state === "all" || m.state === state;
       return matchesSearch && matchesInstrument && matchesState;
@@ -34,7 +47,7 @@ export default function SearchPage() {
   return (
     <div className="pb-24 pt-4 md:pt-24 px-6 min-h-screen">
       <Navbar />
-      
+
       <div className="max-w-7xl mx-auto space-y-10">
         <header className="space-y-4">
           <h1 className="font-headline text-4xl md:text-6xl font-bold">Encontre o <span className="gradient-text">talento perfeito</span></h1>
@@ -45,21 +58,21 @@ export default function SearchPage() {
         <section className="glass-morphism p-6 rounded-3xl grid grid-cols-1 md:grid-cols-4 gap-4 sticky top-4 md:top-24 z-30 shadow-xl">
           <div className="relative">
             <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input 
-              placeholder="Buscar por nome ou cidade..." 
+            <Input
+              placeholder="Buscar por nome ou cidade..."
               className="pl-10 bg-white/5 border-white/10"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          
+
           <Select value={instrument} onValueChange={setInstrument}>
             <SelectTrigger className="bg-white/5 border-white/10">
               <SelectValue placeholder="Instrumento" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos Instrumentos</SelectItem>
-              {INSTRUMENTS.map((inst) => (
+              {["Violão", "Guitarra", "Teclado", "Bateria", "Baixo", "Voz"].map((inst) => (
                 <SelectItem key={inst} value={inst}>{inst}</SelectItem>
               ))}
             </SelectContent>
@@ -71,7 +84,7 @@ export default function SearchPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos Estados</SelectItem>
-              {STATES.map((s) => (
+              {["SP", "RJ", "MG", "RS", "PR", "SC", "BA", "GO"].map((s) => (
                 <SelectItem key={s} value={s}>{s}</SelectItem>
               ))}
             </SelectContent>

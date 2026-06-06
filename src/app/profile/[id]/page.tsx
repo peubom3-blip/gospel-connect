@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { MOCK_MUSICIANS } from "@/lib/mock-data";
@@ -13,8 +14,22 @@ import { notFound } from "next/navigation";
 export default function ProfilePage() {
   const params = useParams();
   const id = params.id as string;
-  const musician = MOCK_MUSICIANS.find((m) => m.id === id);
+  const [musician, setMusician] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    const fetch = async () => {
+      const { db } = await import("@/lib/firebase");
+      const { getDoc, doc } = await import("firebase/firestore");
+      const snap = await getDoc(doc(db, "musicians", id));
+      if (snap.exists()) setMusician({ id: snap.id, ...snap.data() });
+      setLoading(false);
+    };
+    fetch();
+  }, [id]);
+
+  if (loading) return <div className="p-8 text-center">Carregando...</div>;
+  if (!musician) return notFound();
   if (!musician) {
     return notFound();
   }
@@ -27,11 +42,11 @@ export default function ProfilePage() {
   return (
     <div className="pb-24 min-h-screen">
       <Navbar />
-      
+
       {/* Header / Backdrop */}
       <div className="relative h-[40vh] w-full">
         <Image
-          src={musician.photo}
+          src={musician.photo || "https://picsum.photos/400/300"}
           alt={musician.name}
           fill
           className="object-cover opacity-50 blur-sm"
@@ -49,7 +64,7 @@ export default function ProfilePage() {
         <div className="flex flex-col md:flex-row gap-8 items-end md:items-center">
           <div className="relative w-48 h-48 md:w-64 md:h-64 rounded-3xl overflow-hidden border-4 border-background shadow-2xl">
             <Image
-              src={musician.photo}
+              src={musician.photo || "https://picsum.photos/400/300"}
               alt={musician.name}
               fill
               className="object-cover"
@@ -103,13 +118,13 @@ export default function ProfilePage() {
           <div className="space-y-6">
             <div className="glass-morphism p-8 rounded-3xl sticky top-24 space-y-6">
               <h3 className="font-headline text-2xl font-bold">Contatos</h3>
-              
+
               <div className="space-y-4">
                 <Button onClick={handleWhatsApp} className="w-full h-14 bg-[#25D366] hover:bg-[#128C7E] text-white text-lg gap-3 rounded-2xl">
                   <MessageCircle className="w-6 h-6" />
                   Chamar no WhatsApp
                 </Button>
-                
+
                 <Button variant="outline" className="w-full h-14 border-white/10 hover:bg-white/5 text-lg gap-3 rounded-2xl" asChild>
                   <a href={`https://instagram.com/${musician.instagram}`} target="_blank" rel="noopener noreferrer">
                     <Instagram className="w-6 h-6 text-pink-500" />

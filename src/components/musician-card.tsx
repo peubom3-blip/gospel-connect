@@ -22,7 +22,7 @@ export function MusicianCard({ musician }: MusicianCardProps) {
     <Card className="overflow-hidden group border-none glass-morphism transition-all duration-300 hover:-translate-y-2">
       <div className="relative h-64 w-full">
         <Image
-          src={musician.photo}
+          src={musician.photo || "https://picsum.photos/400/300"}
           alt={musician.name}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"

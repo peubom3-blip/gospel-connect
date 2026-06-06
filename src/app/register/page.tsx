@@ -10,13 +10,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { INSTRUMENTS, STATES } from "@/lib/mock-data";
 import { Sparkles, Music, Camera, Loader2, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 import { generateMusicianBio } from "@/ai/flows/musician-bio-generator-flow";
+//.import { generateMusicianBio } from "@/ai/flows/musician-bio-generator-flow";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
-  
+
   const [formData, setFormData] = useState({
     name: "",
     city: "",
@@ -27,7 +30,9 @@ export default function RegisterPage() {
     youtubeUrl: "",
     experience: "",
     faithJourney: "",
-    bio: ""
+    bio: "",
+    email: "",
+    password: "",
   });
 
   const handleGenerateAiBio = async () => {
@@ -49,7 +54,7 @@ export default function RegisterPage() {
         faithJourney: formData.faithJourney,
         musicalStyle: "Gospel Contemporâneo", // default for MVP
       });
-      
+
       setFormData(prev => ({ ...prev, bio: result.biography }));
       toast({
         title: "Bio gerada com sucesso!",
@@ -66,23 +71,38 @@ export default function RegisterPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
-      toast({
-        title: "Perfil Criado!",
-        description: "Seu perfil foi publicado com sucesso no Gospel Connect."
+    try {
+      const { getAuth, createUserWithEmailAndPassword, updateProfile } = await import("firebase/auth");
+      const { getFirestore, doc, setDoc } = await import("firebase/firestore");
+      const { auth, db } = await import("@/lib/firebase");
+
+      const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
+      const user = userCredential.user;
+
+      await updateProfile(user, { displayName: formData.name });
+
+      await setDoc(doc(db, "musicians", user.uid), {
+        ...formData,
+        uid: user.uid,
+        createdAt: new Date().toISOString(),
       });
-    }, 1500);
+
+      toast({ title: "Perfil Criado!", description: "Seu perfil foi publicado com sucesso!" });
+      router.push("/");
+    } catch (error: any) {
+      toast({ title: "Erro ao cadastrar", description: error.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="pb-32 pt-4 md:pt-24 px-6 min-h-screen">
       <Navbar />
-      
+
       <div className="max-w-4xl mx-auto space-y-10">
         <header className="space-y-4 text-center">
           <h1 className="font-headline text-4xl md:text-6xl font-bold">Faça parte da <span className="gradient-text">Rede Gospel</span></h1>
@@ -96,22 +116,22 @@ export default function RegisterPage() {
               <span className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center text-primary text-sm">1</span>
               Informações Básicas
             </h2>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <label className="text-sm font-medium text-muted-foreground">Nome Completo</label>
-                <Input 
+                <Input
                   required
-                  placeholder="Ex: Gabriel Silva" 
+                  placeholder="Ex: Gabriel Silva"
                   value={formData.name}
-                  onChange={e => setFormData({...formData, name: e.target.value})}
+                  onChange={e => setFormData({ ...formData, name: e.target.value })}
                   className="bg-white/5 border-white/10"
                 />
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-muted-foreground">Instrumento Principal</label>
-                <Select required value={formData.instrument} onValueChange={val => setFormData({...formData, instrument: val})}>
+                <Select required value={formData.instrument} onValueChange={val => setFormData({ ...formData, instrument: val })}>
                   <SelectTrigger className="bg-white/5 border-white/10">
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
@@ -123,18 +143,18 @@ export default function RegisterPage() {
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-muted-foreground">Cidade</label>
-                <Input 
+                <Input
                   required
-                  placeholder="Ex: São Paulo" 
+                  placeholder="Ex: São Paulo"
                   value={formData.city}
-                  onChange={e => setFormData({...formData, city: e.target.value})}
+                  onChange={e => setFormData({ ...formData, city: e.target.value })}
                   className="bg-white/5 border-white/10"
                 />
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-muted-foreground">Estado</label>
-                <Select required value={formData.state} onValueChange={val => setFormData({...formData, state: val})}>
+                <Select required value={formData.state} onValueChange={val => setFormData({ ...formData, state: val })}>
                   <SelectTrigger className="bg-white/5 border-white/10">
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
@@ -152,35 +172,35 @@ export default function RegisterPage() {
               <span className="w-8 h-8 rounded-lg bg-secondary/20 flex items-center justify-center text-secondary text-sm">2</span>
               Contatos e Mídia
             </h2>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <label className="text-sm font-medium text-muted-foreground">WhatsApp (com DDD)</label>
-                <Input 
+                <Input
                   required
-                  placeholder="Ex: 11999999999" 
+                  placeholder="Ex: 11999999999"
                   value={formData.whatsapp}
-                  onChange={e => setFormData({...formData, whatsapp: e.target.value})}
+                  onChange={e => setFormData({ ...formData, whatsapp: e.target.value })}
                   className="bg-white/5 border-white/10"
                 />
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-muted-foreground">Instagram (usuário)</label>
-                <Input 
-                  placeholder="Ex: seu.perfil" 
+                <Input
+                  placeholder="Ex: seu.perfil"
                   value={formData.instagram}
-                  onChange={e => setFormData({...formData, instagram: e.target.value})}
+                  onChange={e => setFormData({ ...formData, instagram: e.target.value })}
                   className="bg-white/5 border-white/10"
                 />
               </div>
 
               <div className="md:col-span-2 space-y-2">
                 <label className="text-sm font-medium text-muted-foreground">Link de Vídeo (YouTube)</label>
-                <Input 
-                  placeholder="https://www.youtube.com/watch?v=..." 
+                <Input
+                  placeholder="https://www.youtube.com/watch?v=..."
                   value={formData.youtubeUrl}
-                  onChange={e => setFormData({...formData, youtubeUrl: e.target.value})}
+                  onChange={e => setFormData({ ...formData, youtubeUrl: e.target.value })}
                   className="bg-white/5 border-white/10"
                 />
               </div>
@@ -207,9 +227,9 @@ export default function RegisterPage() {
                 <Sparkles className="text-primary w-6 h-6" />
                 AI Bio Enhancer
               </h2>
-              <Button 
-                type="button" 
-                onClick={handleGenerateAiBio} 
+              <Button
+                type="button"
+                onClick={handleGenerateAiBio}
                 disabled={aiLoading}
                 className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2"
               >
@@ -223,35 +243,57 @@ export default function RegisterPage() {
             <div className="grid grid-cols-1 gap-6">
               <div className="space-y-2">
                 <label className="text-sm font-medium text-muted-foreground">Sua Experiência Musical (Breve resumo)</label>
-                <Textarea 
-                  placeholder="Anos tocando, bandas anteriores, ministérios que já passou..." 
+                <Textarea
+                  placeholder="Anos tocando, bandas anteriores, ministérios que já passou..."
                   value={formData.experience}
-                  onChange={e => setFormData({...formData, experience: e.target.value})}
+                  onChange={e => setFormData({ ...formData, experience: e.target.value })}
                   className="bg-background/50 border-white/10 min-h-[100px]"
                 />
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-muted-foreground">Sua Jornada de Fé</label>
-                <Textarea 
-                  placeholder="Como sua música se conecta com sua fé?" 
+                <Textarea
+                  placeholder="Como sua música se conecta com sua fé?"
                   value={formData.faithJourney}
-                  onChange={e => setFormData({...formData, faithJourney: e.target.value})}
+                  onChange={e => setFormData({ ...formData, faithJourney: e.target.value })}
                   className="bg-background/50 border-white/10 min-h-[100px]"
                 />
               </div>
 
               <div className="space-y-2 pt-4">
                 <label className="text-sm font-medium text-primary">Resultado da Bio</label>
-                <Textarea 
-                  placeholder="Sua bio aparecerá aqui. Você pode editá-la manualmente se desejar." 
+                <Textarea
+                  placeholder="Sua bio aparecerá aqui. Você pode editá-la manualmente se desejar."
                   value={formData.bio}
-                  onChange={e => setFormData({...formData, bio: e.target.value})}
+                  onChange={e => setFormData({ ...formData, bio: e.target.value })}
                   className="bg-background/80 border-primary/20 min-h-[150px] text-foreground"
                 />
               </div>
             </div>
           </section>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-primary">E-mail</label>
+            <Input
+              type="email"
+              placeholder="seu@email.com"
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-primary">Senha</label>
+            <Input
+              type="password"
+              placeholder="Mínimo 6 caracteres"
+              value={formData.password}
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              required
+            />
+          </div>
 
           <Button type="submit" disabled={loading} className="w-full h-16 text-xl font-bold rounded-2xl bg-gradient-to-r from-[#8E94FF] to-[#6BB5FF] hover:scale-[1.02] transition-transform">
             {loading ? <Loader2 className="w-6 h-6 animate-spin mr-2" /> : <Send className="w-6 h-6 mr-2" />}
