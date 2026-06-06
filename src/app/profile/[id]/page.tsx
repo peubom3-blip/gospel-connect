@@ -4,12 +4,13 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { Navbar } from "@/components/navbar";
-import { MOCK_MUSICIANS } from "@/lib/mock-data";
 import { Button } from "@/components/ui/button";
 import { MapPin, MessageCircle, Instagram, Youtube, ArrowLeft, Music } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { db } from "@/lib/firebase";
+import { doc, getDoc, updateDoc, addDoc, collection, increment, serverTimestamp } from "firebase/firestore";
 
 export default function ProfilePage() {
   const params = useParams();
@@ -18,23 +19,37 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetch = async () => {
-      const { db } = await import("@/lib/firebase");
-      const { getDoc, doc } = await import("firebase/firestore");
+    const fetchAndTrack = async () => {
       const snap = await getDoc(doc(db, "musicians", id));
-      if (snap.exists()) setMusician({ id: snap.id, ...snap.data() });
+      if (snap.exists()) {
+        setMusician({ id: snap.id, ...snap.data() });
+
+        // Etapa 1.3 — incrementar visualizações e registrar atividade
+        await updateDoc(doc(db, "musicians", id), { views: increment(1) });
+        await addDoc(collection(db, "activity_logs"), {
+          uid: id,
+          type: "profile_view",
+          message: "Alguém visualizou seu perfil",
+          timestamp: serverTimestamp(),
+        });
+      }
       setLoading(false);
     };
-    fetch();
+    fetchAndTrack();
   }, [id]);
 
   if (loading) return <div className="p-8 text-center">Carregando...</div>;
   if (!musician) return notFound();
-  if (!musician) {
-    return notFound();
-  }
 
-  const handleWhatsApp = () => {
+  const handleWhatsApp = async () => {
+    // Etapa 1.3 — incrementar contatos e registrar atividade
+    await updateDoc(doc(db, "musicians", musician.id), { connections: increment(1) });
+    await addDoc(collection(db, "activity_logs"), {
+      uid: musician.id,
+      type: "whatsapp_click",
+      message: "Alguém clicou em seu WhatsApp",
+      timestamp: serverTimestamp(),
+    });
     const url = `https://wa.me/${musician.whatsapp}?text=Olá ${musician.name}, vi seu perfil no Gospel Connect e gostaria de conversar sobre uma oportunidade.`;
     window.open(url, "_blank");
   };
