@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { auth, db, storage } from "@/lib/firebase";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc, updateDoc, collection, query, where, orderBy, limit, getDocs } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
@@ -72,6 +72,11 @@ export default function DashboardPage() {
     });
     return () => unsubscribe();
   }, [router]);
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    router.push("/");
+  };
 
   const handleUpdate = () => {
     toast({
@@ -136,7 +141,7 @@ export default function DashboardPage() {
                 {item.label}
               </button>
             ))}
-            <button className="w-full flex items-center gap-3 px-6 py-4 text-sm font-medium text-red-400 hover:bg-red-400/10 transition-colors">
+            <button onClick={handleSignOut} className="w-full flex items-center gap-3 px-6 py-4 text-sm font-medium text-red-400 hover:bg-red-400/10 transition-colors">
               <LogOut className="w-5 h-5" />
               Sair
             </button>
