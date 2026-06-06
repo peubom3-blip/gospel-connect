@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -10,9 +10,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-import { auth, db } from "@/lib/firebase";
+import { auth, db, storage } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
-import { doc, getDoc, collection, query, where, orderBy, limit, getDocs } from "firebase/firestore";
+import { doc, getDoc, updateDoc, collection, query, where, orderBy, limit, getDocs } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 export default function DashboardPage() {
   const { toast } = useToast();
@@ -21,6 +22,26 @@ export default function DashboardPage() {
   const [musician, setMusician] = useState<any>(null);
   const [activities, setActivities] = useState<string[]>([]);
   const [authLoading, setAuthLoading] = useState(true);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !musician) return;
+    setPhotoUploading(true);
+    try {
+      const storageRef = ref(storage, `musicians/${musician.id}/photo`);
+      await uploadBytes(storageRef, file);
+      const url = await getDownloadURL(storageRef);
+      await updateDoc(doc(db, "musicians", musician.id), { photo: url });
+      setMusician((prev: any) => ({ ...prev, photo: url }));
+      toast({ title: "Foto atualizada!", description: "Sua foto de perfil foi salva." });
+    } catch {
+      toast({ title: "Erro ao enviar foto", description: "Verifique se o Firebase Storage está ativado no console.", variant: "destructive" });
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -87,7 +108,7 @@ export default function DashboardPage() {
         <aside className="lg:col-span-1 space-y-6">
           <div className="glass-morphism p-6 rounded-3xl text-center">
             <div className="relative w-24 h-24 mx-auto rounded-full overflow-hidden border-4 border-primary/20 mb-4">
-              <Image src={musician.photo || "https://picsum.photos/400/300"} alt={musician.name} fill className="object-cover" />
+              <Image src={musician.photo || "/placeholder-musician.jpg"} alt={musician.name} fill className="object-cover" />
             </div>
             <h2 className="font-headline text-xl font-bold">{musician.name}</h2>
             <p className="text-sm text-muted-foreground">{musician.instrument}</p>
@@ -179,11 +200,19 @@ export default function DashboardPage() {
             <div className="glass-morphism p-8 rounded-3xl space-y-8" key={musician.id}>
               <div className="flex items-center gap-6 pb-6 border-b border-white/5">
                 <div className="relative w-32 h-32 rounded-3xl overflow-hidden border-2 border-primary/20">
-                  <Image src={musician.photo || "https://picsum.photos/400/300"} alt={musician.name} fill className="object-cover" />
-                  <button className="absolute inset-0 bg-black/50 opacity-0 hover:opacity-100 flex items-center justify-center transition-opacity">
-                    <Camera className="w-8 h-8 text-white" />
+                  <Image src={musician.photo || "/placeholder-musician.jpg"} alt={musician.name} fill className="object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => photoInputRef.current?.click()}
+                    className="absolute inset-0 bg-black/50 opacity-0 hover:opacity-100 flex items-center justify-center transition-opacity"
+                  >
+                    {photoUploading
+                      ? <Loader2 className="w-8 h-8 text-white animate-spin" />
+                      : <Camera className="w-8 h-8 text-white" />
+                    }
                   </button>
                 </div>
+                <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} />
                 <div>
                   <h3 className="text-xl font-bold">Foto de Perfil</h3>
                   <p className="text-sm text-muted-foreground">Clique na imagem para alterar.</p>

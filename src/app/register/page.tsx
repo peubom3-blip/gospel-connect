@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,12 +12,25 @@ import { Sparkles, Music, Camera, Loader2, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { generateMusicianBio } from "@/ai/flows/musician-bio-generator-flow";
+import { storage } from "@/lib/firebase";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import Image from "next/image";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+  };
 
   const [formData, setFormData] = useState({
     name: "",
@@ -84,9 +97,19 @@ export default function RegisterPage() {
 
       await updateProfile(user, { displayName: formData.name });
 
+      let photoUrl = "";
+      if (photoFile) {
+        const storageRef = ref(storage, `musicians/${user.uid}/photo`);
+        await uploadBytes(storageRef, photoFile);
+        photoUrl = await getDownloadURL(storageRef);
+      }
+
       await setDoc(doc(db, "musicians", user.uid), {
         ...formData,
         uid: user.uid,
+        photo: photoUrl,
+        views: 0,
+        connections: 0,
         createdAt: new Date().toISOString(),
       });
 
@@ -219,15 +242,32 @@ export default function RegisterPage() {
 
               <div className="md:col-span-2 space-y-4 pt-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-24 h-24 rounded-2xl bg-white/5 border-2 border-dashed border-white/10 flex flex-col items-center justify-center text-muted-foreground hover:bg-white/10 transition-colors cursor-pointer">
-                    <Camera className="w-6 h-6 mb-1" />
-                    <span className="text-[10px]">Foto</span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => photoInputRef.current?.click()}
+                    className="relative w-24 h-24 rounded-2xl bg-white/5 border-2 border-dashed border-white/10 flex flex-col items-center justify-center text-muted-foreground hover:bg-white/10 transition-colors cursor-pointer overflow-hidden"
+                  >
+                    {photoPreview ? (
+                      <Image src={photoPreview} alt="Preview" fill className="object-cover" unoptimized />
+                    ) : (
+                      <>
+                        <Camera className="w-6 h-6 mb-1" />
+                        <span className="text-[10px]">Foto</span>
+                      </>
+                    )}
+                  </button>
                   <div className="text-sm text-muted-foreground">
                     <p className="font-bold text-foreground">Sua melhor foto</p>
                     <p>Recomendado: Vertical (4:5)</p>
                   </div>
                 </div>
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handlePhotoSelect}
+                />
               </div>
             </div>
           </section>

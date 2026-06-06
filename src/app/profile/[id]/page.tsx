@@ -61,7 +61,7 @@ export default function ProfilePage() {
       {/* Header / Backdrop */}
       <div className="relative h-[40vh] w-full">
         <Image
-          src={musician.photo || "https://picsum.photos/400/300"}
+          src={musician.photo || "/placeholder-musician.jpg"}
           alt={musician.name}
           fill
           className="object-cover opacity-50 blur-sm"
@@ -79,7 +79,7 @@ export default function ProfilePage() {
         <div className="flex flex-col md:flex-row gap-8 items-end md:items-center">
           <div className="relative w-48 h-48 md:w-64 md:h-64 rounded-3xl overflow-hidden border-4 border-background shadow-2xl">
             <Image
-              src={musician.photo || "https://picsum.photos/400/300"}
+              src={musician.photo || "/placeholder-musician.jpg"}
               alt={musician.name}
               fill
               className="object-cover"
