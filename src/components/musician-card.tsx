@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Musician } from "@/lib/mock-data";
+import { Musician } from "@/types/musician";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MapPin, MessageCircle, ExternalLink } from "lucide-react";

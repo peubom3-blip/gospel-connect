@@ -8,6 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search as SearchIcon, FilterX } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { INSTRUMENTS, STATES } from "@/lib/constants";
+import { db } from "@/lib/firebase";
+import { collection, getDocs } from "firebase/firestore";
 
 export default function SearchPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -17,10 +20,6 @@ export default function SearchPage() {
 
   useEffect(() => {
     const fetchMusicians = async () => {
-      const { getFirestore, collection, getDocs } = await import("firebase/firestore");
-      const { getApps } = await import("firebase/app");
-      const app = getApps()[0];
-      const db = getFirestore(app);
       const snapshot = await getDocs(collection(db, "musicians"));
       const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       setMusicians(data);
@@ -36,7 +35,7 @@ export default function SearchPage() {
       const matchesState = state === "all" || m.state === state;
       return matchesSearch && matchesInstrument && matchesState;
     });
-  }, [searchTerm, instrument, state]);
+  }, [searchTerm, instrument, state, musicians]);
 
   const resetFilters = () => {
     setSearchTerm("");
@@ -72,7 +71,7 @@ export default function SearchPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos Instrumentos</SelectItem>
-              {["Violão", "Guitarra", "Teclado", "Bateria", "Baixo", "Voz"].map((inst) => (
+              {INSTRUMENTS.map((inst) => (
                 <SelectItem key={inst} value={inst}>{inst}</SelectItem>
               ))}
             </SelectContent>
@@ -84,7 +83,7 @@ export default function SearchPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos Estados</SelectItem>
-              {["SP", "RJ", "MG", "RS", "PR", "SC", "BA", "GO"].map((s) => (
+              {STATES.map((s) => (
                 <SelectItem key={s} value={s}>{s}</SelectItem>
               ))}
             </SelectContent>

@@ -7,12 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { INSTRUMENTS, STATES } from "@/lib/mock-data";
+import { INSTRUMENTS, STATES, MUSICAL_STYLES } from "@/lib/constants";
 import { Sparkles, Music, Camera, Loader2, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { generateMusicianBio } from "@/ai/flows/musician-bio-generator-flow";
-//.import { generateMusicianBio } from "@/ai/flows/musician-bio-generator-flow";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -25,6 +24,7 @@ export default function RegisterPage() {
     city: "",
     state: "",
     instrument: "",
+    musicalStyle: "",
     whatsapp: "",
     instagram: "",
     youtubeUrl: "",
@@ -52,7 +52,7 @@ export default function RegisterPage() {
         instrument: formData.instrument,
         experience: formData.experience,
         faithJourney: formData.faithJourney,
-        musicalStyle: "Gospel Contemporâneo", // default for MVP
+        musicalStyle: formData.musicalStyle || "Gospel Contemporâneo",
       });
 
       setFormData(prev => ({ ...prev, bio: result.biography }));
@@ -160,6 +160,18 @@ export default function RegisterPage() {
                   </SelectTrigger>
                   <SelectContent>
                     {STATES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2 md:col-span-2">
+                <label className="text-sm font-medium text-muted-foreground">Estilo Musical</label>
+                <Select required value={formData.musicalStyle} onValueChange={val => setFormData({ ...formData, musicalStyle: val })}>
+                  <SelectTrigger className="bg-white/5 border-white/10">
+                    <SelectValue placeholder="Selecione seu estilo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MUSICAL_STYLES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
