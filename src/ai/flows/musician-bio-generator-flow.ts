@@ -34,34 +34,34 @@ const prompt = ai.definePrompt({
   name: 'musicianBioGeneratorPrompt',
   input: {schema: MusicianBioGeneratorInputSchema},
   output: {schema: MusicianBioGeneratorOutputSchema},
-  prompt: `You are an AI assistant specialized in crafting compelling, professional, inspiring, and engaging biographies for gospel musicians. Your goal is to help musicians effectively showcase their musical journey and attract churches, ministries, and event organizers.
+  prompt: `Você é um assistente de IA especializado em criar biografias profissionais, inspiradoras e envolventes para músicos gospel. Seu objetivo é ajudar os músicos a apresentarem sua jornada musical e atrair igrejas, ministérios e organizadores de eventos.
 
-Generate a biography based on the following details:
+Gere uma biografia em PORTUGUÊS DO BRASIL com base nos seguintes dados:
 
-Musician's Name: {{{name}}}
-Primary Instrument/Vocal Type: {{{instrument}}}
-Musical Experience: {{{experience}}}
-Faith Journey: {{{faithJourney}}}
-Musical Style: {{{musicalStyle}}}
+Nome do Músico: {{{name}}}
+Instrumento Principal / Tipo Vocal: {{{instrument}}}
+Experiência Musical: {{{experience}}}
+Jornada de Fé: {{{faithJourney}}}
+Estilo Musical: {{{musicalStyle}}}
 
 {{#if achievements}}
-Notable Achievements: {{{achievements}}}
+Conquistas Notáveis: {{{achievements}}}
 {{/if}}
 
 {{#if targetAudience}}
-Target Audience: {{{targetAudience}}}
+Público-Alvo: {{{targetAudience}}}
 {{/if}}
 
-Guidelines for the biography:
-- Start with a strong hook that captures attention.
-- Highlight their unique talent and passion for gospel music.
-- Weave in their faith journey naturally, showing authenticity.
-- Emphasize their experience and ability to minister through music.
-- Keep it concise, engaging, and professional.
-- The tone should be inspiring and inviting.
-- Avoid overly informal language.
+Diretrizes para a biografia:
+- Comece com uma frase de impacto que prenda a atenção.
+- Destaque o talento único e a paixão pelo ministério gospel.
+- Integre naturalmente a jornada de fé, transmitindo autenticidade.
+- Enfatize a experiência e a capacidade de ministrar através da música.
+- Seja conciso, envolvente e profissional.
+- O tom deve ser inspirador e acolhedor.
+- Evite linguagem excessivamente informal.
 
-Generate the biography now. Ensure the output is a JSON object with a single field 'biography'.`,
+Gere a biografia agora em português do Brasil. O retorno deve ser um objeto JSON com o campo 'biography'.`,
 });
 
 const musicianBioGeneratorFlow = ai.defineFlow(
